@@ -22,6 +22,38 @@
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Web["Vite Multi-Page Client"]
+    LAND["src/landing/ (index.html)"]
+    DASH["src/dashboard/ (focusflow.html)"]
+    LS[("localStorage + sw.js")]
+  end
+
+  subgraph Ext["Chrome Extension (Manifest V3)"]
+    CS["content.js (FOCUSFLOW_SYNC)"]
+    ST[("chrome.storage.local")]
+    BG["background.js (1m Alarm + DNR)"]
+    BLK["blocked.html"]
+  end
+
+  subgraph API["Backend (optional sync)"]
+    SRV["backend/server.js (Express :5000)"]
+    DB[("focusflow.db (SQLite3)")]
+  end
+
+  DASH <--> LS
+  DASH -->|"postMessage / storage"| CS --> ST --> BG
+  BG -->|"redirects blocked sites"| BLK
+  DASH <-->|"JWT REST API"| SRV
+  BG -->|"GET /api/rewards/active"| SRV
+  SRV <--> DB
+```
+
+---
+
 ## Project Structure
 
 ```text
